@@ -1095,6 +1095,9 @@
       ctx.lineTo(-8, 0);
       ctx.closePath();
       ctx.fill();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.6)";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
       ctx.restore();
     }
 
