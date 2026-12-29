@@ -866,6 +866,11 @@
       dialCtx.arc(x2, y2, 3, 0, Math.PI * 2);
       dialCtx.fill();
     }
+
+    dialCtx.fillStyle = "#e0f2fe";
+    dialCtx.beginPath();
+    dialCtx.arc(cx, cy, 2.5, 0, Math.PI * 2);
+    dialCtx.fill();
   }
 
   function drawRoseWindow() {
