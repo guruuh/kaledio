@@ -1136,6 +1136,13 @@
       const px = player.x + player.w / 2;
       const py = player.y;
 
+      if (player.onGround) {
+        ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
+        ctx.beginPath();
+        ctx.ellipse(px, py + player.h, 12, 3, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
       // Flowing Scarf / Cape
       ctx.fillStyle = "#c084fc";
       ctx.beginPath();
