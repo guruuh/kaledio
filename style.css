@@ -90,7 +90,14 @@ body {
 .anemometer-info {
   display: flex;
   flex-direction: column;
-  line-height: 1.1;
+  line-height: 1.15;
+  gap: 2px;
+}
+
+.wind-gauge-bg {
+  width: 72px;
+  height: 5px;
+  margin-top: 2px;
 }
 
 .bar-bg {

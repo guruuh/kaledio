@@ -12,6 +12,7 @@
   const shardCountEl = document.getElementById("shard-count");
   const levelNameEl = document.getElementById("level-name");
   const windSpeedEl = document.getElementById("wind-speed");
+  const windGaugeBarEl = document.getElementById("wind-gauge-bar");
   const dashBarEl = document.getElementById("dash-bar");
 
   const startScreen = document.getElementById("start-screen");
@@ -506,6 +507,17 @@
           enemy.stunTimer = 2.5;
         }
       }
+
+      // Symmetry Shard Mechanism: attune & pull nearby Prism Shards
+      for (const shard of level.shards) {
+        if (shard.collected) continue;
+        const dx = shard.x - (player.x + player.w / 2);
+        const dy = shard.y - (player.y + player.h / 2);
+        if (Math.hypot(dx, dy) < 175) {
+          shard.attracted = true;
+          spawnParticles(shard.x, shard.y, 10, ["#67e8f9", "#c084fc", "#fde047"], 3);
+        }
+      }
     }
 
     if (player.dashTimer > 0) {
@@ -653,9 +665,15 @@
       }
     }
 
-    // Collect Shards
+    // Collect & Symmetry-Attract Shards
     for (const s of level.shards) {
       if (!s.collected) {
+        if (s.attracted) {
+          const tx = player.x + player.w / 2;
+          const ty = player.y + player.h / 2;
+          s.x += (tx - s.x) * 0.18;
+          s.y += (ty - s.y) * 0.18;
+        }
         const dx = s.x - (player.x + player.w / 2);
         const dy = s.y - (player.y + player.h / 2);
         if (Math.hypot(dx, dy) < 28) {
@@ -747,7 +765,10 @@
       (player.dashTimer > 0 ? 40 : 0) +
       Math.round(Math.abs(player.vx) * 2.2);
     currentWindSpeed += (targetWind - currentWindSpeed) * 0.12;
-    windSpeedEl.textContent = `${Math.round(currentWindSpeed)} kt`;
+    const roundedWind = Math.round(currentWindSpeed);
+    windSpeedEl.textContent = `${roundedWind} kt`;
+    const windPct = Math.min(100, Math.round((currentWindSpeed / 80) * 100));
+    windGaugeBarEl.style.width = `${windPct}%`;
     dialAngle += (0.04 + currentWindSpeed * 0.0045);
     player.anemometerSpin += 0.08 + currentWindSpeed * 0.005;
 
@@ -773,10 +794,18 @@
     const cx = 22;
     const cy = 22;
 
-    dialCtx.strokeStyle = "rgba(125, 211, 252, 0.45)";
-    dialCtx.lineWidth = 2;
+    dialCtx.strokeStyle = "rgba(125, 211, 252, 0.25)";
+    dialCtx.lineWidth = 3;
     dialCtx.beginPath();
     dialCtx.arc(cx, cy, 18, 0, Math.PI * 2);
+    dialCtx.stroke();
+
+    // Wind Speed Gauge Arc
+    const gaugeRatio = Math.min(1, currentWindSpeed / 80);
+    dialCtx.strokeStyle = gaugeRatio > 0.65 ? "#f472b6" : "#38bdf8";
+    dialCtx.lineWidth = 3;
+    dialCtx.beginPath();
+    dialCtx.arc(cx, cy, 18, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * gaugeRatio);
     dialCtx.stroke();
 
     const colors = ["#38bdf8", "#c084fc", "#f472b6", "#fde047"];
@@ -947,14 +976,21 @@
     ctx.fillStyle = allShrinesActive ? "#fde047" : "#64748b";
     ctx.fill();
 
-    // Prism Shards
+    // Prism Shards (with Symmetry Aura when attuned)
     for (const s of level.shards) {
       if (s.collected) continue;
       const bob = Math.sin(globalTime * 4 + s.x) * 4;
       ctx.save();
       ctx.translate(s.x, s.y + bob);
+      if (s.attracted) {
+        ctx.strokeStyle = "rgba(192, 132, 252, 0.75)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, 15, 0, Math.PI * 2);
+        ctx.stroke();
+      }
       ctx.rotate(globalTime * 2);
-      ctx.fillStyle = "#67e8f9";
+      ctx.fillStyle = s.attracted ? "#fde047" : "#67e8f9";
       ctx.beginPath();
       ctx.moveTo(0, -10);
       ctx.lineTo(8, 0);
