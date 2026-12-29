@@ -195,7 +195,7 @@
       beacon: { x: 2260, y: 250 }
     },
     {
-      name: "2: Crystal Canyon",
+      name: "2: Crystal Canyon (Medium)",
       skyTop: "#1f1235",
       skyBottom: "#5b21b6",
       width: 2700,
@@ -204,11 +204,11 @@
       spawn: { x: 70, y: 440 },
       platforms: [
         { x: 0, y: 520, w: 360, h: 220 },
-        { x: 440, y: 450, w: 180, h: 26 },
+        { x: 440, y: 450, w: 180, h: 26, falling: true },
         { x: 700, y: 380, w: 190, h: 26 },
         { x: 970, y: 310, w: 220, h: 26 },
         { x: 1270, y: 440, w: 280, h: 300 },
-        { x: 1640, y: 360, w: 180, h: 26 },
+        { x: 1640, y: 360, w: 180, h: 26, falling: true },
         { x: 1900, y: 290, w: 220, h: 26 },
         { x: 2210, y: 380, w: 170, h: 26 },
         { x: 2440, y: 260, w: 260, h: 480 }
