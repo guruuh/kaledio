@@ -878,6 +878,46 @@
     ctx.restore();
   }
 
+  function drawSymmetryAxes() {
+    const px = player.x + player.w / 2;
+    const py = player.y + player.h / 2;
+    const axisLen = 90;
+
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.strokeStyle = "rgba(103, 232, 249, 0.22)";
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 4]);
+
+    // 4-fold kaleidoscopic symmetry axes around Zephyr
+    for (let i = 0; i < 4; i++) {
+      const a = (i * Math.PI) / 4;
+      ctx.beginPath();
+      ctx.moveTo(-Math.cos(a) * axisLen, -Math.sin(a) * axisLen);
+      ctx.lineTo(Math.cos(a) * axisLen, Math.sin(a) * axisLen);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Alignment guides to unactivated Wind Shrines
+    for (const sh of level.shrines) {
+      if (sh.active) continue;
+      const dx = Math.abs(px - sh.x);
+      const dy = Math.abs(py - (sh.y - 24));
+      if (dx < 16 || dy < 16) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(253, 224, 71, 0.45)";
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(sh.x, sh.y - 24);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+  }
+
   function render() {
     // Sky Gradient
     const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
@@ -1025,6 +1065,9 @@
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
       ctx.stroke();
     }
+
+    // Symmetry Axes & Shrine Alignment Guides
+    drawSymmetryAxes();
 
     // Particles
     for (const p of particles) {
