@@ -244,7 +244,7 @@
       beacon: { x: 2560, y: 260 }
     },
     {
-      name: "3: Storm Spire",
+      name: "3: Storm Spire (Hard)",
       skyTop: "#090d16",
       skyBottom: "#0f766e",
       width: 2800,
@@ -700,6 +700,9 @@
         player.y = level.spawn.y;
         player.vx = 0;
         player.vy = 0;
+        for (const s of level.shards) {
+          if (!s.collected) s.attracted = false;
+        }
       }
     }
 
