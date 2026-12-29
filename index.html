@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kaledio Anemometer — 2D Wind Adventure</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="game-canvas" width="960" height="540"></canvas>
+
+    <!-- Top HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-left">
+        <div class="hud-box" id="health-box">
+          <span class="hud-label">HP</span>
+          <div id="hearts-container"></div>
+        </div>
+        <div class="hud-box">
+          <span class="hud-label">SHARDS</span>
+          <span id="shard-count">0 / 0</span>
+        </div>
+        <div class="hud-box">
+          <span class="hud-label">LEVEL</span>
+          <span id="level-name">1: Sky Meadow</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="hud-box anemometer-box">
+          <canvas id="anemometer-dial" width="44" height="44"></canvas>
+          <div class="anemometer-info">
+            <span class="hud-label">WIND GAUGE</span>
+            <span id="wind-speed">12 kt</span>
+            <div class="bar-bg wind-gauge-bg"><div id="wind-gauge-bar" class="bar-fill"></div></div>
+          </div>
+        </div>
+        <div class="hud-box">
+          <span class="hud-label">DASH</span>
+          <div class="bar-bg"><div id="dash-bar" class="bar-fill"></div></div>
+        </div>
+        <button id="mute-btn" class="icon-btn" title="Toggle Sound">🔊</button>
+        <button id="pause-btn" class="icon-btn" title="Pause (P)">⏸</button>
+      </div>
+    </div>
+
+    <!-- Start / Title Screen -->
+    <div id="start-screen" class="overlay">
+      <div class="modal">
+        <div class="badge">2D SKY ADVENTURE</div>
+        <h1 class="game-title">KALEDIO ANEMOMETER</h1>
+        <p class="subtitle">
+          Harness the fractured winds, collect Prism Shards, awaken the Wind Shrines, and restore the sky!
+        </p>
+        <div class="controls-grid">
+          <div class="control-item"><kbd>A</kbd><kbd>D</kbd> or <kbd>←</kbd><kbd>→</kbd> <span>Move</span></div>
+          <div class="control-item"><kbd>W</kbd> / <kbd>Space</kbd> <span>Jump, Double Jump &amp; Glide</span></div>
+          <div class="control-item"><kbd>Shift</kbd> / <kbd>Right Click</kbd> <span>Wind Dash</span></div>
+          <div class="control-item"><kbd>E</kbd> / <kbd>Left Click</kbd> <span>Anemometer Pulse</span></div>
+        </div>
+        <button id="start-btn" class="primary-btn">Start Adventure</button>
+      </div>
+    </div>
+
+    <!-- Pause Screen -->
+    <div id="pause-screen" class="overlay hidden">
+      <div class="modal">
+        <h2>PAUSED</h2>
+        <p class="subtitle">Take a breath in the eye of the storm.</p>
+        <div class="btn-row">
+          <button id="resume-btn" class="primary-btn">Resume</button>
+          <button id="restart-level-btn" class="secondary-btn">Restart Level</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Level Complete Screen -->
+    <div id="level-complete-screen" class="overlay hidden">
+      <div class="modal">
+        <div class="badge">BEACON ACTIVATED</div>
+        <h2 id="level-complete-title">Level Complete!</h2>
+        <p id="level-complete-stats" class="subtitle"></p>
+        <button id="next-level-btn" class="primary-btn">Next Sky Realm</button>
+      </div>
+    </div>
+
+    <!-- Game Over Screen -->
+    <div id="gameover-screen" class="overlay hidden">
+      <div class="modal">
+        <div class="badge danger">WINDS SCATTERED</div>
+        <h2>Game Over</h2>
+        <p class="subtitle">The storm overwhelmed your anemometer.</p>
+        <button id="retry-btn" class="primary-btn">Try Again</button>
+      </div>
+    </div>
+
+    <!-- Victory Screen -->
+    <div id="victory-screen" class="overlay hidden">
+      <div class="modal">
+        <div class="badge">SKY RESTORED</div>
+        <h2>You Mastered the Winds!</h2>
+        <p id="victory-stats" class="subtitle"></p>
+        <button id="play-again-btn" class="primary-btn">Play Again</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
