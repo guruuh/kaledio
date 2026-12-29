@@ -309,6 +309,8 @@
   let globalTime = 0;
   let levelElapsed = 0;
   let accumulator = 0;
+  let screenShake = 0;
+  let damageFlash = 0;
 
   // Player
   const player = {
@@ -449,6 +451,8 @@
     player.hp -= 1;
     player.invulnTimer = 1.2;
     player.vy = -6.5;
+    screenShake = 9;
+    damageFlash = 0.32;
     playSound("hurt");
     spawnParticles(player.x + player.w / 2, player.y + player.h / 2, 18, [
       "#fb7185",
@@ -465,6 +469,8 @@
   function update(dt) {
     globalTime += dt;
     levelElapsed += dt;
+    if (screenShake > 0) screenShake = Math.max(0, screenShake - 24 * dt);
+    if (damageFlash > 0) damageFlash = Math.max(0, damageFlash - 1.8 * dt);
 
     // Horizontal Movement
     const moveLeft = keys["KeyA"] || keys["ArrowLeft"];
@@ -1000,7 +1006,9 @@
     }
 
     ctx.save();
-    ctx.translate(-camera.x, -camera.y);
+    const shakeX = screenShake > 0 ? (Math.random() - 0.5) * screenShake : 0;
+    const shakeY = screenShake > 0 ? (Math.random() - 0.5) * screenShake * 0.6 : 0;
+    ctx.translate(-camera.x + shakeX, -camera.y + shakeY);
 
     // Wind Zones
     for (const wz of level.windZones) {
@@ -1224,6 +1232,12 @@
     }
 
     ctx.restore();
+
+    if (damageFlash > 0) {
+      ctx.fillStyle = `rgba(244, 63, 94, ${damageFlash})`;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
     drawAnemometerDial();
   }
 
