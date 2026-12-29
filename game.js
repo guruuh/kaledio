@@ -758,6 +758,57 @@
     }
   }
 
+  function drawRoseWindow() {
+    const cx = canvas.width * 0.5 - (camera.x * 0.08) % 120;
+    const cy = canvas.height * 0.44;
+    const outerR = 210;
+    const petals = 12;
+    const jewelColors = [
+      "rgba(56, 189, 248, 0.14)",
+      "rgba(192, 132, 252, 0.14)",
+      "rgba(244, 114, 182, 0.14)",
+      "rgba(253, 224, 71, 0.12)"
+    ];
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(globalTime * 0.04);
+
+    // Outer stained-glass ring
+    ctx.strokeStyle = "rgba(186, 230, 253, 0.18)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, 0, outerR, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Radial stained-glass petals
+    for (let i = 0; i < petals; i++) {
+      const a0 = (i * Math.PI * 2) / petals;
+      const a1 = ((i + 1) * Math.PI * 2) / petals;
+      ctx.fillStyle = jewelColors[i % jewelColors.length];
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, outerR, a0, a1);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(15, 23, 42, 0.35)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    // Inner concentric rose rings
+    [outerR * 0.65, outerR * 0.35, outerR * 0.14].forEach((r, idx) => {
+      ctx.strokeStyle = "rgba(224, 242, 254, 0.22)";
+      ctx.lineWidth = idx === 2 ? 2.5 : 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.stroke();
+    });
+
+    ctx.restore();
+  }
+
   function render() {
     // Sky Gradient
     const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
@@ -765,6 +816,9 @@
     grad.addColorStop(1, level.skyBottom);
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Stained Glass Rose Window Backdrop
+    drawRoseWindow();
 
     // Parallax Clouds
     ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
