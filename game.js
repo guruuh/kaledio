@@ -168,10 +168,10 @@
       spawn: { x: 80, y: 420 },
       platforms: [
         { x: 0, y: 500, w: 520, h: 200 },
-        { x: 600, y: 440, w: 220, h: 26 },
+        { x: 600, y: 440, w: 220, h: 26, falling: true },
         { x: 900, y: 370, w: 240, h: 26 },
         { x: 1220, y: 470, w: 320, h: 230 },
-        { x: 1620, y: 390, w: 180, h: 26 },
+        { x: 1620, y: 390, w: 180, h: 26, falling: true },
         { x: 1880, y: 310, w: 200, h: 26 },
         { x: 2130, y: 250, w: 270, h: 450 }
       ],
@@ -336,6 +336,15 @@
     const src = LEVELS[idx];
     level = {
       ...src,
+      platforms: src.platforms.map((p) => ({
+        ...p,
+        origY: p.y,
+        triggered: false,
+        fallTimer: 2.0,
+        fallingNow: false,
+        vy: 0,
+        respawnTimer: 0
+      })),
       shards: src.shards.map((s) => ({ ...s, collected: false })),
       shrines: src.shrines.map((s) => ({ ...s, active: false })),
       enemies: src.enemies.map((e) => ({ ...e, dir: 1, stunTimer: 0 }))
@@ -620,6 +629,7 @@
     if (player.x + player.w > level.width) player.x = level.width - player.w;
 
     for (const p of level.platforms) {
+      if (p.fallingNow) continue;
       if (
         player.x + player.w > p.x &&
         player.x < p.x + p.w &&
@@ -637,6 +647,7 @@
     player.onGround = false;
 
     for (const p of level.platforms) {
+      if (p.fallingNow) continue;
       if (
         player.x + player.w > p.x &&
         player.x < p.x + p.w &&
@@ -647,9 +658,37 @@
           player.y = p.y - player.h;
           player.vy = 0;
           player.onGround = true;
+          if (p.falling && !p.triggered) {
+            p.triggered = true;
+            p.fallTimer = 2.0;
+          }
         } else if (player.vy < 0) {
           player.y = p.y + p.h;
           player.vy = 0;
+        }
+      }
+    }
+
+    // Update Falling Floor Tiles (2-second delay)
+    for (const p of level.platforms) {
+      if (!p.falling) continue;
+      if (p.triggered && !p.fallingNow) {
+        p.fallTimer -= dt;
+        if (p.fallTimer <= 0) {
+          p.fallingNow = true;
+          p.vy = 1.5;
+          p.respawnTimer = 3.5;
+        }
+      } else if (p.fallingNow) {
+        p.vy += 0.35;
+        p.y += p.vy;
+        p.respawnTimer -= dt;
+        if (p.respawnTimer <= 0) {
+          p.y = p.origY;
+          p.triggered = false;
+          p.fallingNow = false;
+          p.fallTimer = 2.0;
+          p.vy = 0;
         }
       }
     }
@@ -965,13 +1004,18 @@
       }
     }
 
-    // Platforms
+    // Platforms & Falling Floor Tiles
     for (const p of level.platforms) {
-      ctx.fillStyle = "#1e293b";
-      ctx.fillRect(p.x, p.y, p.w, p.h);
+      const shakeX = p.triggered && !p.fallingNow ? (Math.random() - 0.5) * 3 : 0;
+      ctx.fillStyle = p.falling ? "#334155" : "#1e293b";
+      ctx.fillRect(p.x + shakeX, p.y, p.w, p.h);
 
-      ctx.fillStyle = "#38bdf8";
-      ctx.fillRect(p.x, p.y, p.w, 5);
+      ctx.fillStyle = p.falling
+        ? p.triggered
+          ? "#f43f5e"
+          : "#fbbf24"
+        : "#38bdf8";
+      ctx.fillRect(p.x + shakeX, p.y, p.w, 5);
     }
 
     // Spikes
