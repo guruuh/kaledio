@@ -179,6 +179,12 @@ body {
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   margin-bottom: 10px;
+  animation: titleFloat 3.6s ease-in-out infinite;
+}
+
+@keyframes titleFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
 }
 
 .modal h2 {
@@ -212,6 +218,12 @@ body {
   display: flex;
   align-items: center;
   gap: 6px;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.control-item:hover {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(125, 211, 252, 0.35);
 }
 
 kbd {
