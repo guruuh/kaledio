@@ -304,13 +304,15 @@
     onGround: false,
     jumpsLeft: 2,
     coyoteTimer: 0,
+    jumpBufferTimer: 0,
     hp: 3,
     maxHp: 3,
     invulnTimer: 0,
     dashTimer: 0,
     dashCooldown: 0,
     pulseCooldown: 0,
-    anemometerSpin: 0
+    anemometerSpin: 0,
+    walkCycle: 0
   };
 
   function loadLevel(idx) {
@@ -531,19 +533,27 @@
       }
     }
 
-    // Jump & Double Jump
+    // Jump & Double Jump (with Jump Buffering, Variable Height & Air-Glide)
+    const jumpHeld = keys["Space"] || keys["KeyW"] || keys["ArrowUp"];
+    if (jumpPressed) {
+      player.jumpBufferTimer = 0.12;
+    } else {
+      player.jumpBufferTimer = Math.max(0, player.jumpBufferTimer - dt);
+    }
+
     if (player.onGround) {
-      player.coyoteTimer = 0.1;
+      player.coyoteTimer = 0.12;
       player.jumpsLeft = 2;
     } else {
       player.coyoteTimer = Math.max(0, player.coyoteTimer - dt);
     }
 
-    if (jumpPressed) {
+    if (player.jumpBufferTimer > 0) {
       if (player.coyoteTimer > 0) {
         player.vy = -9.6;
         player.onGround = false;
         player.coyoteTimer = 0;
+        player.jumpBufferTimer = 0;
         player.jumpsLeft = 1;
         playSound("jump");
         spawnParticles(player.x + player.w / 2, player.y + player.h, 8, [
@@ -553,6 +563,7 @@
       } else if (player.jumpsLeft > 0) {
         player.vy = -8.6;
         player.jumpsLeft -= 1;
+        player.jumpBufferTimer = 0;
         playSound("jump");
         spawnParticles(player.x + player.w / 2, player.y + player.h, 12, [
           "#67e8f9",
@@ -560,6 +571,19 @@
           "#f472b6"
         ], 2.5);
       }
+    }
+
+    // Variable jump height & gentle air-glide
+    if (!jumpHeld && player.vy < -3.5) {
+      player.vy *= 0.85;
+    } else if (jumpHeld && player.vy > 1.8 && !player.onGround) {
+      player.vy = Math.min(player.vy, 2.4);
+    }
+
+    if (player.onGround && Math.abs(player.vx) > 0.3) {
+      player.walkCycle += Math.abs(player.vx) * 0.14;
+    } else {
+      player.walkCycle = 0;
     }
 
     // Move & Collide X
@@ -960,24 +984,50 @@
     }
     ctx.globalAlpha = 1;
 
-    // Player (Zephyr + Kaleido Anemometer)
+    // Player (Zephyr + Flowing Cape + Kaleido Anemometer)
     if (player.invulnTimer <= 0 || Math.floor(globalTime * 16) % 2 === 0) {
-      ctx.fillStyle = "#38bdf8";
-      ctx.fillRect(player.x, player.y + 10, player.w, player.h - 10);
+      const px = player.x + player.w / 2;
+      const py = player.y;
 
-      // Head
-      ctx.fillStyle = "#fef08a";
+      // Flowing Scarf / Cape
+      ctx.fillStyle = "#c084fc";
       ctx.beginPath();
-      ctx.arc(player.x + player.w / 2, player.y + 10, 10, 0, Math.PI * 2);
+      ctx.moveTo(px - player.facing * 4, py + 16);
+      ctx.lineTo(px - player.facing * (18 + Math.abs(player.vx) * 2), py + 22 + Math.sin(globalTime * 10) * 3);
+      ctx.lineTo(px - player.facing * 6, py + 28);
+      ctx.closePath();
       ctx.fill();
 
+      // Animated Legs
+      const legOffset = player.onGround ? Math.sin(player.walkCycle) * 4 : 3;
+      ctx.fillStyle = "#0284c7";
+      ctx.fillRect(px - 7, py + 30 + legOffset * 0.4, 5, 10);
+      ctx.fillRect(px + 2, py + 30 - legOffset * 0.4, 5, 10);
+
+      // Torso
+      ctx.fillStyle = "#38bdf8";
+      ctx.beginPath();
+      ctx.roundRect(player.x + 3, py + 14, player.w - 6, 18, 6);
+      ctx.fill();
+
+      // Head & Goggles
+      ctx.fillStyle = "#fef08a";
+      ctx.beginPath();
+      ctx.arc(px, py + 10, 9.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(px + player.facing * 2 - 4, py + 7, 9, 4);
+      ctx.fillStyle = "#67e8f9";
+      ctx.fillRect(px + player.facing * 3 - 2, py + 8, 5, 2);
+
       // Kaleido Anemometer Staff
-      const staffX = player.x + player.w / 2 + player.facing * 14;
-      const staffY = player.y + 16;
+      const staffX = px + player.facing * 15;
+      const staffY = py + 16;
       ctx.strokeStyle = "#e2e8f0";
       ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.moveTo(player.x + player.w / 2, player.y + 22);
+      ctx.moveTo(px, py + 22);
       ctx.lineTo(staffX, staffY);
       ctx.stroke();
 
