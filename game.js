@@ -134,6 +134,21 @@
     keys[e.code] = false;
   });
 
+  // Mouse Controls on Canvas (Left Click = Pulse, Right Click = Wind Dash)
+  canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+  canvas.addEventListener("mousedown", (e) => {
+    if (gameState !== "playing") return;
+    const rect = canvas.getBoundingClientRect();
+    const clickX = ((e.clientX - rect.left) / rect.width) * canvas.width + camera.x;
+    player.facing = clickX >= player.x + player.w / 2 ? 1 : -1;
+
+    if (e.button === 0) {
+      justPressed["MouseLeft"] = true;
+    } else if (e.button === 2) {
+      justPressed["MouseRight"] = true;
+    }
+  });
+
   function clearJustPressed() {
     for (const k in justPressed) {
       justPressed[k] = false;
@@ -434,8 +449,9 @@
     const moveRight = keys["KeyD"] || keys["ArrowRight"];
     const jumpPressed =
       justPressed["Space"] || justPressed["KeyW"] || justPressed["ArrowUp"];
-    const dashPressed = justPressed["ShiftLeft"] || justPressed["ShiftRight"] || justPressed["KeyJ"];
-    const pulsePressed = justPressed["KeyE"] || justPressed["KeyK"];
+    const dashPressed =
+      justPressed["ShiftLeft"] || justPressed["ShiftRight"] || justPressed["KeyJ"] || justPressed["MouseRight"];
+    const pulsePressed = justPressed["KeyE"] || justPressed["KeyK"] || justPressed["MouseLeft"];
 
     if (player.dashCooldown > 0) player.dashCooldown = Math.max(0, player.dashCooldown - dt);
     if (player.pulseCooldown > 0) player.pulseCooldown = Math.max(0, player.pulseCooldown - dt);
