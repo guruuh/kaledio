@@ -25,6 +25,10 @@
           <span class="hud-label">LEVEL</span>
           <span id="level-name">1: Sky Meadow</span>
         </div>
+        <div class="hud-box">
+          <span class="hud-label">TIME</span>
+          <span id="level-time">00:00</span>
+        </div>
       </div>
 
       <div class="hud-right">
@@ -103,6 +107,18 @@
         <p id="victory-stats" class="subtitle"></p>
         <button id="play-again-btn" class="primary-btn">Play Again</button>
       </div>
+    </div>
+  </div>
+
+  <div id="touch-controls" aria-label="Touch controls">
+    <div class="touch-pad">
+      <button class="touch-btn" data-key="KeyA" aria-label="Move left">◀</button>
+      <button class="touch-btn" data-key="KeyD" aria-label="Move right">▶</button>
+    </div>
+    <div class="touch-pad touch-actions">
+      <button class="touch-btn wide" data-action="dash" aria-label="Wind dash">DASH</button>
+      <button class="touch-btn wide" data-action="jump" aria-label="Jump">JUMP</button>
+      <button class="touch-btn wide pulse" data-action="pulse" aria-label="Anemometer pulse">PULSE</button>
     </div>
   </div>
 

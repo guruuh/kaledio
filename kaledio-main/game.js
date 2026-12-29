@@ -11,6 +11,7 @@
   const heartsContainer = document.getElementById("hearts-container");
   const shardCountEl = document.getElementById("shard-count");
   const levelNameEl = document.getElementById("level-name");
+  const levelTimeEl = document.getElementById("level-time");
   const windSpeedEl = document.getElementById("wind-speed");
   const windGaugeBarEl = document.getElementById("wind-gauge-bar");
   const dashBarEl = document.getElementById("dash-bar");
@@ -306,6 +307,8 @@
   let dialAngle = 0;
   let currentWindSpeed = 12;
   let globalTime = 0;
+  let levelElapsed = 0;
+  let accumulator = 0;
 
   // Player
   const player = {
@@ -362,6 +365,8 @@
 
     particles = [];
     pulses = [];
+    levelElapsed = 0;
+    accumulator = 0;
     camera.x = Math.max(0, player.x - canvas.width / 2);
     camera.y = Math.max(0, player.y - canvas.height / 2);
 
@@ -415,6 +420,13 @@
     levelNameEl.textContent = level.name;
   }
 
+  function formatTime(seconds) {
+    const total = Math.max(0, Math.floor(seconds));
+    const minutes = Math.floor(total / 60);
+    const secs = total % 60;
+    return `${String(minutes).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  }
+
   function spawnParticles(x, y, count, colors, speed = 3) {
     for (let i = 0; i < count; i++) {
       const angle = Math.random() * Math.PI * 2;
@@ -452,6 +464,7 @@
 
   function update(dt) {
     globalTime += dt;
+    levelElapsed += dt;
 
     // Horizontal Movement
     const moveLeft = keys["KeyA"] || keys["ArrowLeft"];
@@ -773,10 +786,10 @@
         if (currentLevelIdx < LEVELS.length - 1) {
           const collected = level.shards.filter((s) => s.collected).length;
           levelCompleteTitle.textContent = `${level.name} Cleared!`;
-          levelCompleteStats.textContent = `Prism Shards collected: ${collected} / ${level.shards.length}`;
+          levelCompleteStats.textContent = `Prism Shards collected: ${collected} / ${level.shards.length}  •  Time: ${formatTime(levelElapsed)}`;
           setGameState("levelComplete");
         } else {
-          victoryStats.textContent = `You restored all 3 Sky Realms and collected ${totalShardsCollected} Prism Shards!`;
+          victoryStats.textContent = `You restored all 3 Sky Realms, collected ${totalShardsCollected} Prism Shards, and finished in ${formatTime(levelElapsed)} on the final realm!`;
           setGameState("victory");
         }
       }
@@ -816,6 +829,7 @@
     // Dash Bar
     const dashReady = 1 - Math.min(1, player.dashCooldown / 1.1);
     dashBarEl.style.width = `${dashReady * 100}%`;
+    levelTimeEl.textContent = formatTime(levelElapsed);
 
     // Smooth Camera
     const targetCamX = Math.max(
@@ -1219,7 +1233,13 @@
     lastTime = now;
 
     if (gameState === "playing") {
-      update(dt);
+      accumulator += dt;
+      let steps = 0;
+      while (accumulator >= 1 / 60 && steps < 4) {
+        update(1 / 60);
+        accumulator -= 1 / 60;
+        steps++;
+      }
       render();
     } else if (level) {
       render();
@@ -1233,6 +1253,7 @@
   document.getElementById("start-btn").addEventListener("click", startNewGame);
   document.getElementById("resume-btn").addEventListener("click", () => setGameState("playing"));
   document.getElementById("restart-level-btn").addEventListener("click", () => {
+    player.hp = player.maxHp;
     loadLevel(currentLevelIdx);
     setGameState("playing");
   });
@@ -1251,6 +1272,51 @@
   muteBtn.addEventListener("click", () => {
     isMuted = !isMuted;
     muteBtn.textContent = isMuted ? "🔇" : "🔊";
+  });
+
+  document.querySelectorAll("[data-key]").forEach((button) => {
+    const code = button.dataset.key;
+    const press = (event) => {
+      event.preventDefault();
+      if (!keys[code]) justPressed[code] = true;
+      keys[code] = true;
+      button.classList.add("active");
+    };
+    const release = (event) => {
+      event.preventDefault();
+      keys[code] = false;
+      button.classList.remove("active");
+    };
+    button.addEventListener("pointerdown", press);
+    button.addEventListener("pointerup", release);
+    button.addEventListener("pointercancel", release);
+    button.addEventListener("pointerleave", release);
+  });
+
+  document.querySelectorAll("[data-action]").forEach((button) => {
+    const action = button.dataset.action;
+    const press = (event) => {
+      event.preventDefault();
+      if (action === "jump") {
+        justPressed["Space"] = true;
+        keys["Space"] = true;
+      }
+      if (action === "dash") justPressed["ShiftLeft"] = true;
+      if (action === "pulse") justPressed["KeyE"] = true;
+      button.classList.add("active");
+    };
+    const release = (event) => {
+      event.preventDefault();
+      if (action === "jump") keys["Space"] = false;
+      button.classList.remove("active");
+    };
+    button.addEventListener("pointerdown", press);
+    button.addEventListener("pointerup", release);
+    button.addEventListener("pointercancel", release);
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && gameState === "playing") togglePause();
   });
 
   // Initialize
