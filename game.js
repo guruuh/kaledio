@@ -1042,6 +1042,12 @@
 
     // Wind Shrines
     for (const sh of level.shrines) {
+      if (sh.active) {
+        ctx.fillStyle = "rgba(253, 224, 71, 0.16)";
+        ctx.beginPath();
+        ctx.arc(sh.x, sh.y - 52, 18, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.fillStyle = sh.active ? "#38bdf8" : "#475569";
       ctx.fillRect(sh.x - 12, sh.y - 44, 24, 44);
       ctx.beginPath();
