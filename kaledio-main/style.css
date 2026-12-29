@@ -187,6 +187,14 @@ body {
   transform: translateY(-1px);
 }
 
+.icon-btn:focus-visible,
+.primary-btn:focus-visible,
+.secondary-btn:focus-visible,
+.touch-btn:focus-visible {
+  outline: 3px solid #fde047;
+  outline-offset: 3px;
+}
+
 /* Overlays */
 .overlay {
   position: absolute;
