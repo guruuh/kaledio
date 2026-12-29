@@ -1055,6 +1055,12 @@
     const allShrinesActive = level.shrines.every((s) => s.active);
     const bx = level.beacon.x;
     const by = level.beacon.y;
+    if (allShrinesActive) {
+      ctx.fillStyle = "rgba(253, 224, 71, 0.18)";
+      ctx.beginPath();
+      ctx.arc(bx, by - 82, 26 + Math.sin(globalTime * 4) * 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.fillStyle = allShrinesActive ? "#c084fc" : "#334155";
     ctx.fillRect(bx - 16, by - 70, 32, 70);
     ctx.beginPath();
